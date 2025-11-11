@@ -1,12 +1,9 @@
+import { backendUrl, apiKey } from "./variables.js"
 export const config = {
     runtime: 'edge',
 };
 
 export default async function handler(req) {
-    const backendUrl = process.env.BACKEND_URL;
-    const apiKey = process.env.CLIENT_API_KEY;
-    // const backendUrl = 'http://localhost:5158';
-    // const apiKey = 'dev';
     const cookies = req.headers.get("cookie") || "";
     const apiResponse = await fetch(`${backendUrl}/product`, {
         method: 'GET',
