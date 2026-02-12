@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using XatiCraft.Data;
 using XatiCraft.Data.Repos.EfCoreImpl;
 
 #nullable disable
@@ -24,7 +23,26 @@ namespace XatiCraft.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("XatiCraft.Model.Product", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DataProtectionKeys");
+                });
+
+            modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -35,7 +53,8 @@ namespace XatiCraft.Migrations
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("description");
 
                     b.Property<decimal>("Price")
@@ -51,7 +70,8 @@ namespace XatiCraft.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("title");
 
                     b.HasKey("Id")
@@ -60,7 +80,7 @@ namespace XatiCraft.Migrations
                     b.ToTable("products", (string)null);
                 });
 
-            modelBuilder.Entity("XatiCraft.Model.ProductMetadata", b =>
+            modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.ProductMetadata", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -71,17 +91,20 @@ namespace XatiCraft.Migrations
 
                     b.Property<string>("FileKey")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("file_key");
 
                     b.Property<string>("Location")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("location");
 
                     b.Property<string>("OriginalFile")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("original_file");
 
                     b.Property<long>("ProductId")
@@ -102,10 +125,11 @@ namespace XatiCraft.Migrations
                     b.ToTable("product_metadata", (string)null);
                 });
 
-            modelBuilder.Entity("XatiCraft.Model.VProduct", b =>
+            modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.VProduct", b =>
                 {
                     b.Property<string>("Description")
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("description");
 
                     b.Property<long?>("Id")
@@ -126,7 +150,8 @@ namespace XatiCraft.Migrations
                         .HasColumnName("timestamp");
 
                     b.Property<string>("Title")
-                        .HasColumnType("text")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
                         .HasColumnName("title");
 
                     b.ToTable((string)null);
@@ -134,9 +159,9 @@ namespace XatiCraft.Migrations
                     b.ToView("v_products", (string)null);
                 });
 
-            modelBuilder.Entity("XatiCraft.Model.ProductMetadata", b =>
+            modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.ProductMetadata", b =>
                 {
-                    b.HasOne("XatiCraft.Model.Product", "Product")
+                    b.HasOne("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", "Product")
                         .WithMany("ProductMetadata")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -146,7 +171,7 @@ namespace XatiCraft.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("XatiCraft.Model.Product", b =>
+            modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", b =>
                 {
                     b.Navigation("ProductMetadata");
                 });
