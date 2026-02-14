@@ -9,4 +9,8 @@ public record CreateProductContract(long ProductId, ApiContext Context) : ApiCon
     /// </summary>
     [JsonIgnore]
     public ApiContext Context { get; init; } = Context;
+
+    /// <summary>
+    /// </summary>
+    public string? ObjId { get; init; }
 }
