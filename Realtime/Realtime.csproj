@@ -14,10 +14,8 @@
         <DependentUpon>Dockerfile</DependentUpon>
       </Content>
     </ItemGroup>
-    
 
     <ItemGroup>
-        <ProjectReference Include="..\Dependecies.EfLogger\src\ZNetCS.AspNetCore.Logging.EntityFrameworkCore\ZNetCS.AspNetCore.Logging.EntityFrameworkCore.csproj"/>
         <ProjectReference Include="..\XcLib.Data\XcLib.Data.csproj"/>
         <ProjectReference Include="..\XcLib.Sse\XcLib.Sse.csproj"/>
     </ItemGroup>
