@@ -9,172 +9,176 @@ using XcLib.Data.Postgres.XatiCraft.Context;
 
 #nullable disable
 
-namespace XatiCraft.Migrations;
-
-[DbContext(typeof(ApplicationContext))]
-partial class ApplicationContextModelSnapshot : ModelSnapshot
+namespace XatiCraft.Migrations
 {
-    protected override void BuildModel(ModelBuilder modelBuilder)
+    [DbContext(typeof(ApplicationContext))]
+    partial class ApplicationContextModelSnapshot : ModelSnapshot
     {
+        protected override void BuildModel(ModelBuilder modelBuilder)
+        {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "8.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 63);
+            modelBuilder
+                .HasAnnotation("ProductVersion", "8.0.22")
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-        modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
-        {
-            b.Property<int>("Id")
-                .ValueGeneratedOnAdd()
-                .HasColumnType("integer");
+            modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-            b.Property<string>("FriendlyName")
-                .HasColumnType("text");
+                    b.Property<string>("FriendlyName")
+                        .HasColumnType("text");
 
-            b.Property<string>("Xml")
-                .HasColumnType("text");
+                    b.Property<string>("Xml")
+                        .HasColumnType("text");
 
-            b.HasKey("Id");
+                    b.HasKey("Id");
 
-            b.ToTable("DataProtectionKeys");
-        });
+                    b.ToTable("DataProtectionKeys");
+                });
 
-        modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", b =>
-        {
-            b.Property<long>("Id")
-                .ValueGeneratedOnAdd()
-                .HasColumnType("bigint")
-                .HasColumnName("id");
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.Product", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-            b.Property<string>("Description")
-                .IsRequired()
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("description");
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("description");
 
-            b.Property<decimal>("Price")
-                .HasPrecision(10, 3)
-                .HasColumnType("numeric(10,3)")
-                .HasColumnName("price");
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 3)
+                        .HasColumnType("numeric(10,3)")
+                        .HasColumnName("price");
 
-            b.Property<DateTime?>("Timestamp")
-                .ValueGeneratedOnAdd()
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("timestamp")
-                .HasDefaultValueSql("now()");
+                    b.Property<DateTime?>("Timestamp")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("timestamp")
+                        .HasDefaultValueSql("now()");
 
-            b.Property<string>("Title")
-                .IsRequired()
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("title");
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("title");
 
-            b.HasKey("Id")
-                .HasName("products_pkey");
+                    b.HasKey("Id")
+                        .HasName("products_pkey");
 
-            b.ToTable("products", (string)null);
-        });
+                    b.ToTable("products", (string)null);
+                });
 
-        modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.ProductMetadata", b =>
-        {
-            b.Property<long>("Id")
-                .ValueGeneratedOnAdd()
-                .HasColumnType("bigint")
-                .HasColumnName("id");
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.ProductMetadata", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-            b.Property<string>("FileKey")
-                .IsRequired()
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("file_key");
+                    b.Property<string>("FileKey")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("file_key");
 
-            b.Property<string>("Location")
-                .IsRequired()
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("location");
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("location");
 
-            b.Property<string>("OriginalFile")
-                .IsRequired()
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("original_file");
+                    b.Property<int?>("Order")
+                        .HasColumnType("integer");
 
-            b.Property<long>("ProductId")
-                .HasColumnType("bigint")
-                .HasColumnName("product_id");
+                    b.Property<string>("OriginalFile")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("original_file");
 
-            b.Property<DateTime?>("Timestamp")
-                .ValueGeneratedOnAdd()
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("timestamp")
-                .HasDefaultValueSql("now()");
+                    b.Property<long>("ProductId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("product_id");
 
-            b.HasKey("Id")
-                .HasName("product_metadata_pkey");
+                    b.Property<DateTime?>("Timestamp")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("timestamp")
+                        .HasDefaultValueSql("now()");
 
-            b.HasIndex("ProductId");
+                    b.HasKey("Id")
+                        .HasName("product_metadata_pkey");
 
-            b.ToTable("product_metadata", (string)null);
-        });
+                    b.HasIndex("ProductId");
 
-        modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.VProduct", b =>
-        {
-            b.Property<string>("Description")
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("description");
+                    b.ToTable("product_metadata", (string)null);
+                });
 
-            b.Property<long?>("Id")
-                .HasColumnType("bigint")
-                .HasColumnName("id");
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.VProduct", b =>
+                {
+                    b.Property<string>("Description")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("description");
 
-            b.Property<JsonDocument>("Metadata")
-                .HasColumnType("jsonb")
-                .HasColumnName("metadata");
+                    b.Property<long?>("Id")
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
 
-            b.Property<decimal?>("Price")
-                .HasPrecision(10, 3)
-                .HasColumnType("numeric(10,3)")
-                .HasColumnName("price");
+                    b.Property<JsonDocument>("Metadata")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("metadata");
 
-            b.Property<DateTime?>("Timestamp")
-                .HasColumnType("timestamp without time zone")
-                .HasColumnName("timestamp");
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(10, 3)
+                        .HasColumnType("numeric(10,3)")
+                        .HasColumnName("price");
 
-            b.Property<string>("Title")
-                .HasMaxLength(512)
-                .HasColumnType("character varying(512)")
-                .HasColumnName("title");
+                    b.Property<DateTime?>("Timestamp")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("timestamp");
 
-            b.ToTable((string)null);
+                    b.Property<string>("Title")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("title");
 
-            b.ToView("v_products", (string)null);
-        });
+                    b.ToTable((string)null);
 
-        modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.ProductMetadata", b =>
-        {
-            b.HasOne("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", "Product")
-                .WithMany("ProductMetadata")
-                .HasForeignKey("ProductId")
-                .OnDelete(DeleteBehavior.Cascade)
-                .IsRequired()
-                .HasConstraintName("product_metadata_product_id_fkey");
+                    b.ToView("v_products", (string)null);
+                });
 
-            b.Navigation("Product");
-        });
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.ProductMetadata", b =>
+                {
+                    b.HasOne("XcLib.Data.Postgres.XatiCraft.Model.Product", "Product")
+                        .WithMany("ProductMetadata")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("product_metadata_product_id_fkey");
 
-        modelBuilder.Entity("XatiCraft.Data.Repos.EfCoreImpl.Model.Product", b =>
-        {
-            b.Navigation("ProductMetadata");
-        });
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.Product", b =>
+                {
+                    b.Navigation("ProductMetadata");
+                });
 #pragma warning restore 612, 618
+        }
     }
 }
