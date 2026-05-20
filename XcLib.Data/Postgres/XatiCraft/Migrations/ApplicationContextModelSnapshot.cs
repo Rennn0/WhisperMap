@@ -42,7 +42,7 @@ namespace XatiCraft.Migrations
                     b.ToTable("DataProtectionKeys");
                 });
 
-            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.PageVisitors", b =>
+            modelBuilder.Entity("XcLib.Data.Postgres.XatiCraft.Model.PageVisitor", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -52,8 +52,8 @@ namespace XatiCraft.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
                     b.Property<string>("Browser")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
                         .HasColumnName("browser");
 
                     b.Property<DateTimeOffset>("CreatedAt")
@@ -80,6 +80,8 @@ namespace XatiCraft.Migrations
 
                     b.HasKey("Id")
                         .HasName("page_visitors_pkey");
+
+                    b.HasIndex("Page", "IpAddress");
 
                     b.ToTable("page_visitors", (string)null);
                 });
