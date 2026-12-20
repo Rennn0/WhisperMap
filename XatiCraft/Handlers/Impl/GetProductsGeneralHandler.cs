@@ -77,7 +77,7 @@ internal class GetProductsGeneralHandler : IGetProductsHandler
             new Product(EraseIfLarger(p.Title, MaxLenTitle), EraseIfLarger(p.Description, MaxLenDesc), p.Price)
             {
                 Id = p.Id,
-                PreviewImg = p.ProductMetadata?.Where(pm => !string.IsNullOrEmpty(pm.Location)).MinBy(pm => pm.Id)
+                PreviewImg = p.ProductMetadata?.Where(pm => !string.IsNullOrEmpty(pm.Location)).MinBy(pm => pm.Order)
                     ?.Location 
             }
         ), context)
