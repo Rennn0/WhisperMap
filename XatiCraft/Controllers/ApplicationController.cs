@@ -24,7 +24,7 @@ public class ApplicationController : ControllerBase
             IsEssential = true,
 #if DEBUG
 #else
-            Domain = "xati.org"
+            Domain = "x-ati.com"
 #endif
         };
     }
