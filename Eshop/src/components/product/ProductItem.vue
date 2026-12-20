@@ -21,7 +21,7 @@ const props = defineProps<{ product: Product }>();
 
             <div v-if="props.product.price !== undefined"
                 class="absolute right-3 top-3 rounded-full bg-surface px-3 py-1 text-sm font-semibold text-primary shadow-sm">
-                ${{ props.product.price.toFixed(2) }}
+                ₾{{ props.product.price.toFixed(2) }}
             </div>
         </div>
 

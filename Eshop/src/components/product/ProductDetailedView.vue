@@ -256,7 +256,7 @@ const editClicked = () => {
                                     {{ $t('product.price') }}
                                 </div>
                                 <div class="mt-1 text-3xl font-bold text-primary">
-                                    ${{ (product.price ?? 0).toFixed(2) }}
+                                    ₾{{ (product.price ?? 0).toFixed(2) }}
                                 </div>
                             </div>
 
