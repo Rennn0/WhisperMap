@@ -18,4 +18,4 @@ Disallow: /.env
 Disallow: /node_modules/
 
 # Sitemap location (when added)
-Sitemap: https://xati.org/sitemap.xml
+Sitemap: https://x-ati.com/sitemap.xml
