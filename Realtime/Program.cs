@@ -47,8 +47,8 @@ public static partial class Program
                 pol.AllowAnyHeader();
                 pol.AllowCredentials();
                 pol.WithOrigins(
-                    "https://xati.org",
-                    "https://www.xati.org"
+                    "https://x-ati.com",
+                    "https://www.x-ati.com"
                 );
             });
             opt.AddPolicy("dev", pol =>
