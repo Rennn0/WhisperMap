@@ -20,3 +20,6 @@ public class ApplicationContextFactory : IDesignTimeDbContextFactory<Application
 // --project "XcLib.Data/XcLib.Data.csproj" \
 // --startup-project "XatiCraft/XatiCraft.csproj" \
 // --context "XcLib.Data.Postgres.XatiCraft.Context.ApplicationContext"
+
+
+// dotnet ef migrations script {from} {to} --idempotent --project XcLib.Data/XcLib.Data.csproj --startup-project XatiCraft/XatiCraft.csproj --context XcLib.Data.Postgres.XatiCraft.Context.ApplicationContext --configuration Debug --output migration.sql
