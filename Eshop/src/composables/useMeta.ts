@@ -32,11 +32,11 @@ export function useMeta(config: MetaTagConfig): void {
   updateMetaTag('name', 'keywords', config.keywords);
   updateMetaTag('property', 'og:title', config.ogTitle || config.title);
   updateMetaTag('property', 'og:description', config.ogDescription || config.description);
-  updateMetaTag('property', 'og:image', config.ogImage || 'https://xati.org/appicon.svg');
+  updateMetaTag('property', 'og:image', config.ogImage || 'https://x-ati.com/appicon.svg');
   updateMetaTag('property', 'og:type', config.ogType || 'website');
   updateMetaTag('name', 'twitter:title', config.twitterTitle || config.title);
   updateMetaTag('name', 'twitter:description', config.twitterDescription || config.description);
-  updateMetaTag('name', 'twitter:image', config.twitterImage || config.ogImage || 'https://xati.org/appicon.svg');
+  updateMetaTag('name', 'twitter:image', config.twitterImage || config.ogImage || 'https://x-ati.com/appicon.svg');
 
   // Update canonical URL
   if (config.canonical) {
