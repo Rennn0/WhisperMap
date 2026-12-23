@@ -10,3 +10,11 @@ export const imgUrlTransformer = (url?: string, mode: "grid" | "thumb" | "main" 
 
     return `${u.origin}${base}/${params}${u.pathname}`
 }
+
+export const isVideoUrl = (url: string) => /\.(mp4|webm|mov)$/i.test(url);
+
+// Opening frames are often black, so previews use a frame slightly into the video.
+export const videoPreviewTime = 1;
+
+// The media fragment makes the browser load and display that frame without playing.
+export const videoPreviewUrl = (url: string) => `${url}#t=${videoPreviewTime}`;

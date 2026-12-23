@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Options;
 using XatiCraft.Settings;
@@ -73,6 +74,7 @@ public class UserGuard : AuthGuard
             _requiredClaims.All(ac => userInfo.Claims.Contains(ac))) return;
 
         context.HttpContext.Response.StatusCode = StatusCodes.Status403Forbidden;
+        context.Result = new StatusCodeResult(StatusCodes.Status403Forbidden);
     }
 
     /// <summary>

@@ -16,7 +16,7 @@ import ExpandableText from '../shared/ExpandableText.vue';
 import { api as viewerApi } from 'v-viewer';
 import { useSeoMeta } from '../../composables/useSeoMeta';
 import 'viewerjs/dist/viewer.css';
-import { imgUrlTransformer } from '../../utils.ts';
+import { imgUrlTransformer, isVideoUrl, videoPreviewTime, videoPreviewUrl } from '../../utils.ts';
 
 const router = useRouter();
 const props = defineProps<{ id: number | string }>();
@@ -74,9 +74,8 @@ const mediaList = computed<MediaItem[]>(() => {
 
     if (product.value.resources && product.value.resources.length > 0) {
         product.value.resources.forEach((res, idx) => {
-            const isVideo = /\.(mp4|webm|mov)$/i.test(res);
             list.push({
-                type: isVideo ? 'video' : 'image',
+                type: isVideoUrl(res) ? 'video' : 'image',
                 src: res,
                 alt: `${product.value?.title} ${idx + 1}`,
             });
@@ -111,6 +110,12 @@ const viewerOptions = {
 
 const selectMedia = (i: number) => {
     selectedIndex.value = i;
+};
+
+// The player is parked on the preview frame; start from the beginning unless the user has seeked.
+const startFromBeginning = (e: Event) => {
+    const video = e.target as HTMLVideoElement;
+    if (Math.abs(video.currentTime - videoPreviewTime) < 0.1) video.currentTime = 0;
 };
 
 const openSelectedImageViewer = () => {
@@ -222,7 +227,9 @@ const editClicked = () => {
                         </template>
 
                         <template v-else>
-                            <video :src="selectedMedia.src" controls class="h-full w-full object-contain" />
+                            <video :key="selectedMedia.src" :src="videoPreviewUrl(selectedMedia.src)" controls playsinline
+                                preload="metadata" class="h-full w-full object-contain"
+                                @play.once="startFromBeginning" />
                         </template>
                     </div>
                 </div>
@@ -236,11 +243,17 @@ const editClicked = () => {
                             class="h-full w-full object-cover" loading="lazy" decoding="async" width="160"
                             height="160" />
 
-                        <div v-else class="flex h-full w-full items-center justify-center bg-subtle">
-                            <svg class="h-6 w-6 text-text" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M8 5v14l11-7z" />
-                            </svg>
-                        </div>
+                        <template v-else>
+                            <video :src="videoPreviewUrl(m.src)" :aria-label="m.alt" muted playsinline preload="metadata"
+                                tabindex="-1" class="pointer-events-none h-full w-full object-cover" />
+                            <span class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white">
+                                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M8 5v14l11-7z" />
+                                    </svg>
+                                </span>
+                            </span>
+                        </template>
                     </button>
                 </div>
             </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, onBeforeUnmount } from 'vue';
 import TablerChooseFileIcon from '../freestyle/TablerChooseFileIcon.vue';
+import { isVideoUrl, videoPreviewUrl } from '../../utils.ts';
 
 const props = defineProps<{
     existingFiles?: File[];
@@ -159,12 +160,18 @@ onBeforeUnmount(() => {
                         @change="toggleResourceSelection(existingResIds?.[index] ?? -1)" />
 
                     <div class="relative shrink-0 overflow-visible">
-                        <img :src="resource" :alt="`Preview`"
+                        <video v-if="isVideoUrl(resource)" :src="videoPreviewUrl(resource)" muted playsinline
+                            preload="metadata"
+                            class="h-16 w-16 rounded-lg border border-subtle object-cover bg-surface transition-transform duration-200 group-hover:scale-105" />
+                        <img v-else :src="resource" :alt="`Preview`"
                             class="h-16 w-16 rounded-lg border border-subtle object-cover bg-surface transition-transform duration-200 group-hover:scale-105" />
 
                         <div
                             class="pointer-events-none absolute left-full top-1/2 z-50 ml-4 -translate-y-1/2 opacity-0 transition-all duration-200 group-hover:opacity-100">
-                            <img :src="resource" :alt="`Preview Large`"
+                            <video v-if="isVideoUrl(resource)" :src="videoPreviewUrl(resource)" muted playsinline
+                                preload="metadata"
+                                class="max-h-[320px] max-w-[320px] rounded-2xl border border-subtle bg-surface object-contain shadow-2xl" />
+                            <img v-else :src="resource" :alt="`Preview Large`"
                                 class="max-h-[320px] max-w-[320px] rounded-2xl border border-subtle bg-surface object-contain shadow-2xl" />
                         </div>
                     </div>
