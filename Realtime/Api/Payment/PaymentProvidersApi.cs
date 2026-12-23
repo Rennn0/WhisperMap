@@ -44,10 +44,10 @@ public static partial class Api
                         return Results.StatusCode(StatusCodes.Status406NotAcceptable);
 
                     AuthorizationInfo? authInfo = await authRepo.SelectAsync(userIdCookie, CancellationToken.None);
-                    if (authInfo is not { AccountEnabled: true, VerifiedEmail: true, Email.Length: > 0 })
+                    if (authInfo is not { AccountEnabled: true, VerifiedEmail: true })
                         return Results.StatusCode(StatusCodes.Status418ImATeapot);
 
-                    return Results.Text(tokenProvider.Create(userIdCookie, authInfo.Username, authInfo.Email,
+                    return Results.Text(tokenProvider.Create(userIdCookie, authInfo.Username, authInfo.Email ?? string.Empty,
                         permissions: [ApiPermissions.PaymentCreate]));
 
                     string? GetLatestVersionCookie(string key) => context.Request.Cookies
