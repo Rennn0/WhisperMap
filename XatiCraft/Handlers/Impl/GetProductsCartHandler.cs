@@ -125,7 +125,7 @@ internal class GetProductsCartHandler : IGetProductsHandler
                     IsPaid = o.Any(v => _paymentProvider.MapStatus(v.OrderStatus) == AppOrderStatus.Paid),
                     PreviewImg = p
                     .ProductMetadata?.Where(pm => !string.IsNullOrEmpty(pm.Location))
-                    .MinBy(pm => pm.Id)
+                    .MinBy(pm => pm.Order)
                     ?.Location,
                     Orders = o.Select(x => new ProductOrder
                     {
