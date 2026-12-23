@@ -19,9 +19,15 @@ public class ClaudflareR2StorageService : IUploader, IReader
     /// <summary>
     /// </summary>
     /// <param name="settings"></param>
-    public ClaudflareR2StorageService(IOptionsSnapshot<ClaudflareR2Settings> settings)
+    /// <param name="hostEnvironment"></param>
+    public ClaudflareR2StorageService(IOptionsSnapshot<ClaudflareR2Settings> settings, IHostEnvironment hostEnvironment)
     {
         _settings = settings.Value;
+        if (hostEnvironment.IsDevelopment())
+        {
+            _s3Client = null!;
+            return;
+        }
         _s3Client = new AmazonS3Client(_settings.AccessKey, _settings.SecretKey, new AmazonS3Config
         {
             ServiceURL = _settings.ServiceUrl,

@@ -47,11 +47,12 @@ public static partial class Api
                         OrderStatus os =
                             await paymentProvider.GetOrderStatusAsync(
                                 new GetRedirectOrderStatusArgs(o.InternalOrderId));
-                        o.OrderStatus = ((RedirectedOrderStatus)os).Status;
+                        if (os is { Ok: not null })
+                            o.OrderStatus = ((RedirectedOrderStatus)os).Status;
                     }
 
-                    if (paymentProvider.MapStatus(o!.OrderStatus) == AppOrderStatus.None)
-                        return new CreatedRedirectOrder(o.CheckoutUrl!, o.InternalOrderId!);
+                    if (paymentProvider.MapStatus(o!.OrderStatus) == AppOrderStatus.None && !string.IsNullOrEmpty(o.CheckoutUrl))
+                        return new CreatedRedirectOrder(o.CheckoutUrl, o.InternalOrderId!);
                 }
                 
                 CreatedOrder order = provider switch
