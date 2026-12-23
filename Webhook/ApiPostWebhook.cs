@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Webhook.Filters;
 using Webhook.Objects;
 using XcLib.Data.Abstractions;
 using XcLib.Data.ApplicationObjects;
@@ -25,7 +26,7 @@ public static partial class Program
                     idx,
                     started = true
                 });
-            });
+            }).AddEndpointFilter<HookSecretFilter>();
 
         builder.MapPost("payment/order/{orderId}",
             async (

@@ -1,8 +1,10 @@
-using System.Text;
 using System.Text.Json.Serialization;
 using MemoryPack;
+using Webhook.Meshes.Webhook;
 using Webhook.Objects;
-using XcLib.Shared.Utils;
+using XcLib.Data;
+using XcLib.Data.SqlServer.Realtime.Entities;
+using XcLib.Shared;
 
 namespace Webhook;
 
@@ -10,49 +12,49 @@ public static partial class Program
 {
     public static void Main(string[] args)
     {
-        // WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
-        //
-        // builder.Services.ConfigureHttpJsonOptions(options =>
-        // {
-        //     options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
-        // });
-        //
-        // const string swarmAppSettingsPath = "/run/secrets/appsettings.Production.json";
-        // if (File.Exists(swarmAppSettingsPath))
-        //     builder.Configuration.AddJsonFile(swarmAppSettingsPath, false, true);
-        //
-        // builder.Services
-        //     .AddReactiveBus<DockerWebhookRequest>()
-        //     .AddDataflowMesh<WebhookMesh>()
-        //     .AddDataflowNodeFactory<DockerWebhookRequest>();
-        //
-        // builder.AddSqlLogging<MasterLog>(LogLevel.Information);
-        // builder.AddSqlServer();
-        // builder.AddMongo();
-        //
-        // WebApplication app = builder.Build();
-        //
-        // RouteGroupBuilder webHookGroup = app.MapGroup("/webhook");
-        // webHookGroup.ApiPostWebhook();
-        //
-        // app.Run();
+        WebApplicationBuilder builder = WebApplication.CreateSlimBuilder(args);
+
+        builder.Services.ConfigureHttpJsonOptions(options =>
+        {
+            options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default);
+        });
+
+        const string swarmAppSettingsPath = "/run/secrets/appsettings.Production.json";
+        if (File.Exists(swarmAppSettingsPath))
+            builder.Configuration.AddJsonFile(swarmAppSettingsPath, false, true);
+
+        builder.Services
+            .AddReactiveBus<DockerWebhookRequest>()
+            .AddDataflowMesh<WebhookMesh>()
+            .AddDataflowNodeFactory<DockerWebhookRequest>();
+
+        builder.AddSqlLogging<MasterLog>(LogLevel.Information);
+        builder.AddSqlServer();
+        builder.AddMongo();
+
+        WebApplication app = builder.Build();
+
+        RouteGroupBuilder webHookGroup = app.MapGroup("/webhook");
+        webHookGroup.ApiPostWebhook();
+
+        app.Run();
 
 
-        byte[] bytes = File.ReadAllBytes("../_test_/MOCK_DATA.json");
-        Foo foo = new Foo(1, 2, Encoding.UTF8.GetString(bytes));
-        Foo bar = new Foo(1, 2, "hello world");
-        MemoryPackImplSerializer serial = new MemoryPackImplSerializer();
-        SystemJsonImplSerializer sys = new SystemJsonImplSerializer();
-
-        ReadOnlyMemory<byte> ser = serial.Serialize(foo);
-        ReadOnlyMemory<byte> sy = sys.Serialize(foo);
-        
-        Console.WriteLine($"{ser.Length} vs {sy.Length} ({bytes.Length})");
-        
-        ser = serial.Serialize(bar);
-        sy = sys.Serialize(bar);
-        
-        Console.WriteLine($"{ser.Length} vs {sy.Length} ({bytes.Length})");
+        // byte[] bytes = File.ReadAllBytes("../_test_/MOCK_DATA.json");
+        // Foo foo = new Foo(1, 2, Encoding.UTF8.GetString(bytes));
+        // Foo bar = new Foo(1, 2, "hello world");
+        // MemoryPackImplSerializer serial = new MemoryPackImplSerializer();
+        // SystemJsonImplSerializer sys = new SystemJsonImplSerializer();
+        //
+        // ReadOnlyMemory<byte> ser = serial.Serialize(foo);
+        // ReadOnlyMemory<byte> sy = sys.Serialize(foo);
+        //
+        // Console.WriteLine($"{ser.Length} vs {sy.Length} ({bytes.Length})");
+        //
+        // ser = serial.Serialize(bar);
+        // sy = sys.Serialize(bar);
+        //
+        // Console.WriteLine($"{ser.Length} vs {sy.Length} ({bytes.Length})");
 
         // ReadOnlyMemory<byte> comp = serial.Compress(bytes);
         // ReadOnlyMemory<byte> compSys = sys.Compress(bytes);
