@@ -51,8 +51,15 @@ public static partial class Api
                             o.OrderStatus = ((RedirectedOrderStatus)os).Status;
                     }
 
-                    if (paymentProvider.MapStatus(o!.OrderStatus) == AppOrderStatus.None && !string.IsNullOrEmpty(o.CheckoutUrl))
-                        return new CreatedRedirectOrder(o.CheckoutUrl, o.InternalOrderId!);
+                    AppOrderStatus currentStatus = paymentProvider.MapStatus(o!.OrderStatus);
+                    switch (currentStatus)
+                    {
+                        case AppOrderStatus.None when !string.IsNullOrEmpty(o.CheckoutUrl):
+                            return new CreatedRedirectOrder(o.CheckoutUrl, o.InternalOrderId!);
+                        // #NOTE change this if product will have multiple buy option e.g. inStock 9 or smth...
+                        case AppOrderStatus.Paid:
+                            return new CreatedOrder { Error = "already paid" };
+                    }
                 }
                 
                 CreatedOrder order = provider switch
