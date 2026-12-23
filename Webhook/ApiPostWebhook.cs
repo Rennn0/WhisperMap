@@ -34,6 +34,7 @@ public static partial class Program
                 [FromServices] ILoggerFactory loggerFactory,
                 [FromServices] IProductOrderRepo orderRepo) =>
             {
+                // #WARN check signature string, now any random object can update real internal order
                 ILogger logger = loggerFactory.CreateLogger(orderId);
                 using StreamReader reader = new StreamReader(context.Request.Body);
                 string json = await reader.ReadToEndAsync();
