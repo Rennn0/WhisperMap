@@ -1,6 +1,8 @@
-# Allow all crawlers to index the site
+# --- All crawlers ---
 User-agent: *
+Content-Signal: search=yes, ai-train=no, ai-input=no, use=reference
 Allow: /
+Disallow: /api/
 
 # Allow Google to crawl images
 User-agent: Googlebot
