@@ -19,7 +19,7 @@ public static partial class Program
                 if (request is not { Push.Tag: "latest" }) return Results.BadRequest();
                 request.Index = (sbyte)idx;
                 bus.Publish(request);
-                
+
                 return Results.Ok(new
                 {
                     success = true,
@@ -47,6 +47,7 @@ public static partial class Program
 
                 List<ProductOrder> existingOrder =
                     await orderRepo.GetAsync(new ProductOrder { InternalOrderId = orderId }, 4);
+                if (existingOrder.Count == 0) return Results.NotFound();
                 await Task.WhenAll(existingOrder.Select(eo => orderRepo.UpdateAsync(eo with
                 {
                     OrderStatus = orderStatus,
@@ -54,6 +55,6 @@ public static partial class Program
                 })));
 
                 return Results.Ok();
-            });
+            }).AddEndpointFilter<HookSecretFilter>();
     }
 }

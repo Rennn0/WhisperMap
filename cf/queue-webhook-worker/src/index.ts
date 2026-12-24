@@ -52,5 +52,18 @@ export default {
 } satisfies ExportedHandler<Env, Job>;
 
 const handleJob = async (job: Job): Promise<void> => {
-	console.log(`Handling job of type ${job.type} with payload:`, job.payload);
+	switch (job.type) {
+		case "flitt.callback":
+			{
+				const { orderId, body } = job.payload;
+				const url = new URL(`/webhook/payment/order/${encodeURIComponent(orderId)}`, env.FLITT_BACKEND_URL);
+				url.searchParams.set("secret", env.WEBHOOK_SECRET);
+				const res = await fetch(url, {
+					method: "POST", headers: { "content-type": "application/json" }, body
+				});
+				if (!res.ok) throw new Error(`Backend returned ${res.status} for order ${orderId}`);
+				break;
+			}
+		default: throw new Error(`unknown job type: ${job.type}`);
+	}
 }

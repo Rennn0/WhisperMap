@@ -9,9 +9,7 @@ internal class HookSecretFilter : IEndpointFilter
 
     public HookSecretFilter(IConfiguration configuration)
     {
-        string? secret = configuration["WebhookSecret"];
-        if (secret is null) throw new InvalidOperationException("WebhookSecret not configured");
-
+        string? secret = configuration["WebhookSecret"] ?? throw new InvalidOperationException("WebhookSecret not configured");
         _expected = SHA256.HashData(Encoding.UTF8.GetBytes(secret));
     }
 
