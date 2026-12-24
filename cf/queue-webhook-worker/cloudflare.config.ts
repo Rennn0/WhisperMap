@@ -26,7 +26,7 @@ export default defineConfig({
 				maxRetries: 3,
 			})
 		],
-		domains: ["queue.x-ati.com"],
+		// domains: ["queue.x-ati.com"],
 		workersDev : false,
 		previewUrls : false,
 	},

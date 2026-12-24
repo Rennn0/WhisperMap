@@ -39,4 +39,6 @@ export default {
 
 } satisfies ExportedHandler<Env,Job>;
 	
-const handleJob = async (job:Job) : Promise<void> => {}
+const handleJob = async (job:Job) : Promise<void> => {
+	console.log(`Handling job of type ${job.type} with payload:`,job.payload);
+}
