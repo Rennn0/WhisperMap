@@ -1,29 +1,38 @@
 import { env } from "cloudflare:workers";
 import type { Job } from "./types"
 
-async function isAuthorized(request: Request): Promise<boolean> {
-	const authToken = request.headers.get("token") ?? new URL(request.url).searchParams.get("token") ?? "";
-	const expectedToken = env.QUEUE_TOKEN;
+async function isAuthorized(orderId: string, token: string): Promise<boolean> {
+	if (!orderId || !/^[0-9a-f]{64}$/.test(token)) return false;
+
 	const enc = new TextEncoder();
-	const [a, b] = await Promise.all([
-		crypto.subtle.digest("SHA-256", enc.encode(authToken)),
-		crypto.subtle.digest("SHA-256", enc.encode(expectedToken))
-	]);
-	return crypto.subtle.timingSafeEqual(a, b);
+	const key = await crypto.subtle.importKey
+		("raw", enc.encode(env.QUEUE_TOKEN), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+	const signature = Uint8Array.from(token.match(/../g)!, h => parseInt(h, 16));
+	return crypto.subtle.verify("HMAC", key, signature, enc.encode(orderId));
 }
 
 export default {
 	async fetch(request): Promise<Response> {
 		if (request.method !== "POST") return new Response(null, { status: 405 });
-		if (!await isAuthorized(request)) return new Response(null, { status: 401 });
 
-		let job: Job;
-		try {
-			job = await request.json<Job>();
-		} catch {
-			return new Response(null, { status: 400 });
-		}
+		const params = new URL(request.url).searchParams;
+		const orderId = params.get("orderId") ?? "";
+		const token = params.get("token") ?? "";
 
+		if (!await isAuthorized(orderId, token)) return new Response(null, { status: 401 });
+
+		// Persist first: if this throws, the caller gets a 500 and nothing is queued.
+		const body = await request.text();
+		const saved = await env.XATI_DB
+			.prepare("INSERT INTO PaymentCallbacks (OrderId, Body) VALUES (?, ?) RETURNING Id")
+			.bind(orderId, body)
+			.first<{ Id: number }>();
+		if (!saved) throw new Error(`Callback for order ${orderId} was not saved`);
+
+		const job: Job = {
+			type: "flitt.callback",
+			payload: { callbackId: saved.Id, orderId, body }
+		};
 		await env.MY_QUEUE.send(job);
 		return new Response(null, { status: 202 });
 	},
@@ -33,7 +42,7 @@ export default {
 			try {
 				await handleJob(msg.body);
 				msg.ack();
-			} catch (error) {	
+			} catch (error) {
 				console.error(`Job ${msg.id} failed:`, error);
 				msg.retry();
 			}
