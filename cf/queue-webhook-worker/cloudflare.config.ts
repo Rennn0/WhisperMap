@@ -15,7 +15,8 @@ export default defineConfig({
 			issues: { enabled: true },
 		},
 		env: {
-			MY_QUEUE:bindings.queue<Job>({name:"webhook"})
+			MY_QUEUE:bindings.queue<Job>({name:"webhook"}),
+			QUEUE_TOKEN : bindings.secret(),
 		},
 		triggers:[
 			triggers.queue({
@@ -24,6 +25,9 @@ export default defineConfig({
 				maxBatchTimeout : 5,
 				maxRetries: 3,
 			})
-		]
+		],
+		domains: ["queue.x-ati.com"],
+		workersDev : false,
+		previewUrls : false,
 	},
 });
