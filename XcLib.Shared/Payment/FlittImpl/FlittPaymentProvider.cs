@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.Options;
 using XcLib.Shared.Payment.FlittImpl.Docs;
 using XcLib.Shared.Payment.Interfaces;
@@ -16,6 +18,7 @@ public class FlittPaymentProvider : IPaymentProvider
     {
         SignatureProvider = signatureProviders.First(sp => sp is FlittSignatureProvider);
         _configuration = options.Value;
+        ArgumentNullException.ThrowIfNullOrEmpty(_configuration.CallbackSecret);
         _http = httpClientFactory.CreateClient(nameof(FlittPaymentProvider));
     }
 
@@ -57,10 +60,10 @@ public class FlittPaymentProvider : IPaymentProvider
 
         if (model?.Response is not { } data)
             return new OrderStatus { Error = $"{getArgs.InternalOrderId} not found" };
-        
+
         string signature = SignatureProvider.Sign(data);
         Trace.Assert(signature.Equals(data.Signature), "signature.Equals(data.Signature)");
-        
+
         return new RedirectedOrderStatus(
             data.OrderId,
             int.TryParse(data.Amount, out int a) ? a : -1,
@@ -79,7 +82,7 @@ public class FlittPaymentProvider : IPaymentProvider
         CreateOrderRequestData requestData = new CreateOrderRequestData
         {
             MerchantId = _configuration.MerchantId.Value,
-            ServerCallbackUrl = string.Format(_configuration.ServerCallbackUrlUnformated, internalOrderid),
+            ServerCallbackUrl = string.Format(_configuration.ServerCallbackUrlUnformated, internalOrderid, ComputeCallbackToken(internalOrderid)),
             OrderId = internalOrderid,
             Amount = args.Amount,
             Currency = args.Currency,
@@ -107,4 +110,10 @@ public class FlittPaymentProvider : IPaymentProvider
             Request = requestData
         };
     }
+
+    private string ComputeCallbackToken(string orderId)
+     => Convert.ToHexString(HMACSHA256.HashData(
+        Encoding.UTF8.GetBytes(_configuration.CallbackSecret!),
+        Encoding.UTF8.GetBytes(orderId)))
+        .ToLowerInvariant();
 }
