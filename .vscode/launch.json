@@ -16,6 +16,15 @@
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development"
             },
+        },
+        {
+            "name": "Attach to Worker",
+            "type": "node",
+            "request": "attach",
+            "port": 9229,
+            "resolveSourceMapLocations": null,
+            "attachExistingChildren": false,
+            "autoAttachChildProcesses": false
         }
     ]
 }

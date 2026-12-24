@@ -1,4 +1,4 @@
-import { bindings, defineConfig,triggers } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
 import type { Job } from "./src/types.ts";
 
@@ -15,19 +15,19 @@ export default defineConfig({
 			issues: { enabled: true },
 		},
 		env: {
-			MY_QUEUE:bindings.queue<Job>({name:"webhook"}),
-			QUEUE_TOKEN : bindings.secret(),
+			MY_QUEUE: bindings.queue<Job>({ name: "webhook" }),
+			QUEUE_TOKEN: bindings.secret(),
 		},
-		triggers:[
+		triggers: [
 			triggers.queue({
-				name:"webhook",
+				name: "webhook",
 				maxBatchSize: 10,
-				maxBatchTimeout : 5,
+				maxBatchTimeout: 5,
 				maxRetries: 3,
 			})
 		],
-		// domains: ["queue.x-ati.com"],
-		workersDev : false,
-		previewUrls : false,
+		domains: ["queue.x-ati.com"],
+		workersDev: false,
+		previewUrls: false,
 	},
 });

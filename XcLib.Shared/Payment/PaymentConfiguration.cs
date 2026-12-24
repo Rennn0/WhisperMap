@@ -8,4 +8,5 @@ public record PaymentConfiguration
     public string? ServerCallbackUrlUnformated { get; init; }
     public string? CreateOrderUrl { get; init; }
     public string? OrderStatusUrl { get; init; }
+    public string? CallbackSecret {get;init;}
 }
