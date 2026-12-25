@@ -1,6 +1,8 @@
 import { env } from "cloudflare:workers";
 import type { Job } from "./types"
 
+class PermanentError extends Error { }
+
 async function isAuthorized(orderId: string, token: string): Promise<boolean> {
 	if (!orderId || !/^[0-9a-f]{64}$/.test(token)) return false;
 
@@ -29,7 +31,7 @@ export default {
 			.first<{ Id: number }>();
 		if (!saved) throw new Error(`Callback for order ${orderId} was not saved`);
 		//
-		
+
 		const job: Job = {
 			type: "flitt.callback",
 			payload: { callbackId: saved.Id, orderId, body }
@@ -44,8 +46,10 @@ export default {
 				await handleJob(msg.body);
 				msg.ack();
 			} catch (error) {
-				console.error(`Job ${msg.id} failed:`, error);
-				msg.retry();
+				const message = error instanceof Error ? error.message : String(error);
+				console.error(`Job ${msg.id} attempt ${msg.attempts} failed: ${message}`);
+				if (error instanceof PermanentError && msg.attempts >= 3) msg.ack(); // raw body is still in D1
+				else msg.retry();
 			}
 		}
 	}
@@ -62,7 +66,10 @@ const handleJob = async (job: Job): Promise<void> => {
 				const res = await fetch(url, {
 					method: "POST", headers: { "content-type": "application/json" }, body
 				});
-				if (!res.ok) throw new Error(`Backend returned ${res.status} for order ${orderId}`);
+				if (!res.ok) {
+					const text = `Backend returned ${res.status} for order ${orderId}`;
+					throw res.status === 404 || res.status === 400 ? new PermanentError(text) : new Error(text);
+				}
 				break;
 			}
 		default: throw new Error(`unknown job type: ${job.type}`);
