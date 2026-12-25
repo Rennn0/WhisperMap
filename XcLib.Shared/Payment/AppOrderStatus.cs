@@ -6,5 +6,5 @@ public enum AppOrderStatus
     Paid,
     Expired,
     Declined,
-    Refunded
+    Refunded,
 }

@@ -61,7 +61,7 @@ public static partial class Api
                             return new CreatedOrder { Error = "already paid" };
                     }
                 }
-                
+
                 CreatedOrder order = provider switch
                 {
                     1 or 2 or 3 => await paymentProvider.CreateOrderAsync(new CreateRedirectOrderArgs(amount,
@@ -76,12 +76,13 @@ public static partial class Api
                     new ProductOrder(userId, productId, provider, amount)
                     {
                         CheckoutUrl = redirectedOrder.CheckoutUrl,
-                        InternalOrderId = redirectedOrder.InternalOrderId
+                        InternalOrderId = redirectedOrder.InternalOrderId,
+                        OrderStatus = AppOrderStatus.None.ToString()
                     });
                 await cartRepo.UpsertAsync(new ProductCart(userId)
-                    {
-                        ProductIdOrderId = [$"{addedOrder.ProductId}_{addedOrder.ObjId}"]
-                    },
+                {
+                    ProductIdOrderId = [$"{addedOrder.ProductId}_{addedOrder.ObjId}"]
+                },
                     CancellationToken.None);
 
                 return order;
