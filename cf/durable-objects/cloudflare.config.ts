@@ -12,10 +12,12 @@ export default defineConfig({
 			traces: { enabled: true, headSamplingRate: 0.05 },
 			issues: { enabled: true },
 		},
-		env: {
-		},
+		env: {},
 		exports: {
 			Room: exports.durableObject({ storage: "sqlite" })
-		}
+		},
+		previewUrls: true,
+		workersDev: true,
+		domains: []
 	},
 });

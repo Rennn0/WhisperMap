@@ -1,4 +1,4 @@
-export interface User { id: string, name: string };
+export interface User { id: string, name: string, active: boolean };
 
 export interface RoomMessage {
     id: number,
@@ -9,15 +9,22 @@ export interface RoomMessage {
     at: number
 };
 
+export interface SocketAttachment {
+    userId: string
+}
+
 export type ClientEvent =
     { type: "text", clientId: string, text: string } |
-    { type: "history", before: number };
+    { type: "history", before: number } |
+    { type: "rename", name: string };
 
 export type ServerEvent =
     { type: "snapshot", users: User[], messages: RoomMessage[] } |
     { type: "user", user: User } |
     { type: "message", message: RoomMessage } |
     { type: "history", messages: RoomMessage[] } |
+    { type: "left", user: User } |
+    { type: "renamed", user: User } |
     { type: "error", err: string };
 
 export const parseClientEvent = (raw: string): ClientEvent | null => {
@@ -37,6 +44,9 @@ export const parseClientEvent = (raw: string): ClientEvent | null => {
         }
         case "history": {
             return typeof data.before === "number" ? { type: "history", before: data.before } : null;
+        }
+        case "rename": {
+            return typeof data.name === "string" && data.name.length <= 64 ? { type: "rename", name: data.name } : null;
         }
         default: return null;
     }

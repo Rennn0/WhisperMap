@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { parseClientEvent, type RoomMessage, type ServerEvent, type User } from "./types";
+import { parseClientEvent, type RoomMessage, type ServerEvent, type SocketAttachment, type User } from "./types";
 
 const PAGE_SIZE = 50;
 const COLUMS = "id, client_id as clientId, user_id as userId, type, data, at";
@@ -30,9 +30,13 @@ export class Room extends DurableObject<Env> {
         if (!userId) return new Response(null, { status: 400 });
         const { 0: client, 1: server } = new WebSocketPair();
         this.ctx.acceptWebSocket(server, [userId]);
-        server.serializeAttachment({ userId })
+        const attachment: SocketAttachment = {
+            userId
+        }
+        server.serializeAttachment(attachment)
 
-        const user = this.getUser(userId) ?? { id: userId, name: "anonym" };
+        const user = this.getUser(userId) ?? { id: userId, name: "anonym", active: true };
+        user.active = true;
         this.saveUser(user);
 
         this.send({ type: "snapshot", users: this.getUsers(), messages: this.getMessages() }, server);
@@ -48,7 +52,7 @@ export class Room extends DurableObject<Env> {
         const event = typeof message === "string" ? parseClientEvent(message) : null;
         if (!event) return this.send({ type: "error", err: "invalid message" }, ws);
 
-        const { userId } = ws.deserializeAttachment() as { userId: string };
+        const { userId } = ws.deserializeAttachment() as SocketAttachment;
         switch (event.type) {
             case "text": {
                 const saved = this.insertMessage(userId, event.clientId, event.text, "text");
@@ -59,15 +63,21 @@ export class Room extends DurableObject<Env> {
                 return;
             }
             case "history": return this.send({ type: "history", messages: this.getMessages(event.before) }, ws);
+            case "rename": {
+                this.handleRenameEvent(event, userId, ws);
+                return;
+            }
         }
     }
 
     override webSocketClose(ws: WebSocket, code: number, reason: string, wasClean: boolean): void | Promise<void> {
-
+        console.log(`user left, reason ${reason}`);
+        this.userOffline(ws);
     }
 
     override webSocketError(ws: WebSocket, error: unknown): void | Promise<void> {
-
+        console.error(`socket error ${error}`);
+        this.userOffline(ws);
     }
 
     private broadcast(event: ServerEvent, ws?: WebSocket) {
@@ -109,5 +119,26 @@ export class Room extends DurableObject<Env> {
         return this.ctx.storage.kv.get<User>(this.userKey(userId));
     }
 
+    private userOffline(ws: WebSocket): void {
+        const { userId } = ws.deserializeAttachment() as SocketAttachment;
+        const stillConnected = this.ctx.getWebSockets(userId).some(s => s !== ws && s.readyState === WebSocket.OPEN);
+        if (stillConnected) return;
+
+        const user = this.getUser(userId);
+        if (!user) return;
+        user.active = false;
+        this.saveUser(user);
+        this.broadcast({ type: "left", user });
+    }
+
     private userKey(id: string): string { return `user:${id}` };
+
+    private handleRenameEvent(event: { type: "rename"; name: string; }, userId: string, ws: WebSocket): void {
+        const user = this.getUser(userId);
+        if (!user) return;
+
+        user.name = event.name;
+        this.saveUser(user);
+        this.broadcast({ type: "renamed", user });
+    }
 }
