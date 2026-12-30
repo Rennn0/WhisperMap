@@ -44,11 +44,9 @@ export class Room extends DurableObject<Env> {
         return new Response(null, { status: 101, webSocket: client });
     }
 
-    override alarm(alarmInfo?: AlarmInvocationInfo): void | Promise<void> {
+    override alarm(alarmInfo?: AlarmInvocationInfo): void | Promise<void> { }
 
-    }
-
-    override webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): void | Promise<void> {
+    override async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
         const event = typeof message === "string" ? parseClientEvent(message) : null;
         if (!event) return this.send({ type: "error", err: "invalid message" }, ws);
 
@@ -63,10 +61,9 @@ export class Room extends DurableObject<Env> {
                 return;
             }
             case "history": return this.send({ type: "history", messages: this.getMessages(event.before) }, ws);
-            case "rename": {
-                this.handleRenameEvent(event, userId, ws);
-                return;
-            }
+            case "rename": return this.handleRename(event, userId, ws);
+            case "auth": return await this.handleAuthAsync(event, userId, ws);
+
         }
     }
 
@@ -133,12 +130,20 @@ export class Room extends DurableObject<Env> {
 
     private userKey(id: string): string { return `user:${id}` };
 
-    private handleRenameEvent(event: { type: "rename"; name: string; }, userId: string, ws: WebSocket): void {
+    private handleRename(event: { type: "rename"; name: string; }, userId: string, ws: WebSocket): void {
         const user = this.getUser(userId);
         if (!user) return;
 
         user.name = event.name;
         this.saveUser(user);
         this.broadcast({ type: "renamed", user });
+    }
+
+    private async handleAuthAsync(event: { type: "auth"; token: string; }, userId: string, ws: WebSocket): Promise<void> {
+        const userStore = this.env.USER_STORE.getByName(userId);
+        const verified = await userStore.verifyToken(event.token);
+        if (!verified) return this.send({ type: "authFailed" }, ws);
+
+        const profile = userStore.getProfile();
     }
 }

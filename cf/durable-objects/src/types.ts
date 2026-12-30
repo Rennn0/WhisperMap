@@ -16,7 +16,8 @@ export interface SocketAttachment {
 export type ClientEvent =
     { type: "text", clientId: string, text: string } |
     { type: "history", before: number } |
-    { type: "rename", name: string };
+    { type: "rename", name: string } |
+    { type: "auth", token: string };
 
 export type ServerEvent =
     { type: "snapshot", users: User[], messages: RoomMessage[] } |
@@ -25,6 +26,8 @@ export type ServerEvent =
     { type: "history", messages: RoomMessage[] } |
     { type: "left", user: User } |
     { type: "renamed", user: User } |
+    { type: "authenticated", user: User } |
+    { type: "authFailed" } |
     { type: "error", err: string };
 
 export const parseClientEvent = (raw: string): ClientEvent | null => {
@@ -47,6 +50,9 @@ export const parseClientEvent = (raw: string): ClientEvent | null => {
         }
         case "rename": {
             return typeof data.name === "string" && data.name.length <= 64 ? { type: "rename", name: data.name } : null;
+        }
+        case "auth": {
+            return typeof data.token === "string" && data.token.length > 0 ? { type: "auth", token: data.token } : null;
         }
         default: return null;
     }
