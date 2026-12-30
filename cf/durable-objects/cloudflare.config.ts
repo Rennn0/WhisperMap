@@ -1,5 +1,6 @@
 import { bindings, exports, defineConfig } from "cf/config";
 import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+import {durableUsersWorker} from "../durable-users/cloudflare.config.ts";
 
 export default defineConfig({
 	worker: {
@@ -12,7 +13,9 @@ export default defineConfig({
 			traces: { enabled: true, headSamplingRate: 0.05 },
 			issues: { enabled: true },
 		},
-		env: {},
+		env: {
+			USERS:bindings.durableObject({worker:durableUsersWorker,exportName:"UserStore"})
+		},
 		exports: {
 			Room: exports.durableObject({ storage: "sqlite" })
 		},
